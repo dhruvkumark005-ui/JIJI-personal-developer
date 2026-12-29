@@ -7,7 +7,7 @@ on:
       - ".bootstrap/lockfile-trigger"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: lockfile-bootstrap
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Check out main
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
 
       - name: Set up Node.js and npm
         uses: actions/setup-node@v7
@@ -29,10 +31,17 @@ jobs:
       - name: Resolve and lock the exact dependency graph
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Upload generated lockfile for review and commit
-        uses: actions/upload-artifact@v7
-        with:
-          name: generated-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 1
+      - name: Commit the reproducible lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already current."
+            exit 0
+          fi
+          git commit -m "build: lock exact npm dependency graph"
+          git push origin HEAD:main
