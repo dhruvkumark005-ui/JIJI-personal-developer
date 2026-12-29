@@ -1,1 +1,1 @@
-Regenerate the deterministic package lockfile.
+Retry lockfile generation against the latest main commit.
