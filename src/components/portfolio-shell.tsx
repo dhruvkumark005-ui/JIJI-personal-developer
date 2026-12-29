@@ -256,7 +256,7 @@ export function PortfolioShell() {
             <p className="section-intro">Projects are presented with their actual status and evidence. Performance numbers are intentionally omitted until they can be reproduced and measured.</p>
           </div>
           <article className="project-feature" data-reveal>
-            <div className="project-art" aria-label="Abstract visual representation of the portfolio engineering system">
+            <div className="project-art" role="img" aria-label="Abstract visual representation of the portfolio engineering system">
               <div className="project-art-grid" /><div className="project-art-core"><span>JIJI</span><small>ENGINEERING / 01</small></div><div className="project-art-orbit orbit-a" /><div className="project-art-orbit orbit-b" />
               <span className="project-art-label">SYSTEM 01 — PERSONAL PLATFORM</span>
             </div>
