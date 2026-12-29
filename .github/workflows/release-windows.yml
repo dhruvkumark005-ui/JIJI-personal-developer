@@ -1,0 +1,142 @@
+name: Windows Desktop Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Semantic version tag to publish (for example v1.0.0)"
+        required: true
+        default: "v1.0.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build Windows MSI, NSIS setup, and portable executable
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate release tag
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF: ${{ github.ref }}
+        run: |
+          $tag = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_TAG } else { $env:REF_NAME }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Invalid release tag: $tag" }
+          if ($env:EVENT_NAME -eq 'workflow_dispatch' -and $env:REF -ne 'refs/heads/main') { throw "Manual releases must be dispatched from main." }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Ensure Windows installer toolchains are available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress --yes
+            $wixRoots = Get-ChildItem -Path "${env:ProgramFiles(x86)}" -Directory -Filter "WiX Toolset v3*" -ErrorAction SilentlyContinue
+            foreach ($root in $wixRoots) {
+              $bin = Join-Path $root.FullName "bin"
+              if (Test-Path (Join-Path $bin "candle.exe")) {
+                $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+                break
+              }
+            }
+            if ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin"))) {
+              (Join-Path $env:WIX "bin") | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            }
+          }
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            choco install nsis --no-progress --yes
+            $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+            $nsisPath = Join-Path $programFilesX86 "NSIS"
+            if (Test-Path $nsisPath) { $nsisPath | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8 }
+          }
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue) -and -not ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin")))) {
+            throw "WiX Toolset v3 is required for MSI packaging but was not found on the runner."
+          }
+          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+          $nsisBinary = Join-Path (Join-Path $programFilesX86 "NSIS") "makensis.exe"
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue) -and -not (Test-Path $nsisBinary)) {
+            throw "NSIS is required for the Windows setup executable but was not found after installation."
+          }
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify source before packaging
+        run: |
+          npm run security:scan
+          npm run typecheck
+          npm run lint
+          npm run test:run
+          npm run build
+
+      - name: Build MSI and NSIS installers
+        run: npm run desktop:build
+
+      - name: Build standalone portable executable
+        run: npm run desktop:portable
+
+      - name: Collect installers and SHA-256 checksums
+        shell: pwsh
+        run: |
+          $releaseDir = Join-Path $env:GITHUB_WORKSPACE "release-assets"
+          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+          $bundleFiles = Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -File
+          $msiFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.msi' })
+          $setupFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.exe' })
+          $portableExe = Join-Path $env:GITHUB_WORKSPACE "src-tauri/target/release/jiji-personal-developer.exe"
+          if ($msiFiles.Count -lt 1) { throw "The MSI installer was not generated." }
+          if ($setupFiles.Count -lt 1) { throw "The NSIS setup executable was not generated." }
+          if (-not (Test-Path -LiteralPath $portableExe -PathType Leaf)) { throw "The standalone Tauri executable was not generated at $portableExe." }
+          foreach ($installer in $msiFiles) { Copy-Item $installer.FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64.msi") }
+          foreach ($installer in $setupFiles) { Copy-Item $installer.FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-setup.exe") }
+          Copy-Item $portableExe -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-portable.exe")
+          $checksumLines = Get-ChildItem -Path $releaseDir -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $checksumLines | Set-Content -Path (Join-Path $releaseDir "SHA256SUMS.txt") -Encoding ascii
+          Get-ChildItem $releaseDir | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: JIJI Personal Developer ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*.msi
+            release-assets/*.exe
+            release-assets/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
