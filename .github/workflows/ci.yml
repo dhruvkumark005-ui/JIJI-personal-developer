@@ -37,6 +37,9 @@ jobs:
       - name: Public repository secret scan
         run: npm run security:scan
 
+      - name: Reject deprecated Clock construction in application source
+        run: npm run check:three-clock
+
       - name: TypeScript strict check
         run: npm run typecheck
 
