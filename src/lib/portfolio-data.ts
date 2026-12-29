@@ -27,17 +27,17 @@ export const skills: Skill[] = [
   { name: "GSAP & Lenis", category: "Creative computing", proof: "Applied", outcomes: ["Performance", "Delivery"], evidence: "Scroll choreography with reduced-motion handling and lifecycle cleanup." },
   { name: "Web Crypto API", category: "Security & automation", proof: "Applied", outcomes: ["Security"], evidence: "AES-256-GCM envelope, PBKDF2 key derivation, random salt and IV, and tamper-detection tests." },
   { name: "GitHub Actions", category: "Security & automation", proof: "Applied", outcomes: ["Automation", "Delivery"], evidence: "Continuous verification and Windows installer release workflow in this repository." },
-  { name: "Tauri v2 & Rust", category: "Security & automation", proof: "Exploring", outcomes: ["Delivery", "Security"], evidence: "Desktop packaging configuration is included; release artifacts must pass the Windows workflow before being described as published." },
+  { name: "Tauri v2 & Rust", category: "Security & automation", proof: "Exploring", outcomes: ["Delivery", "Security"], evidence: "Tauri v2 builds the Windows desktop shell in CI; deeper Rust implementation remains exploratory." },
   { name: "Python", category: "Security & automation", proof: "Exploring", outcomes: ["Automation"], evidence: "Used in earlier developer-tool experiments; no current Python service is required by this portfolio." }
 ];
 
 export const project = {
   title: "JIJI Personal Developer",
   category: "Personal engineering platform",
-  status: "Active build",
-  description: "A web and Windows portfolio that makes technical work inspectable, keeps private dossier content client-side, and documents its build and release process.",
+  status: "Public · Windows desktop",
+  description: "A cinematic developer portfolio with a companion Windows app. It makes technical work inspectable, keeps optional dossier encryption in the current device session, and documents its engineering and release process.",
   stack: ["Next.js", "TypeScript", "Three.js", "GSAP", "Web Crypto", "Tauri"],
-  outcomes: ["One static application target for the web and desktop shell", "Local-only dossier encryption and decryption", "Automated type, lint, crypto-test, and production-build checks"],
+  outcomes: ["One application delivered as a static website and a native Windows desktop shell", "Local AES-256-GCM encryption and decryption for optional private dossier files", "Automated source, type, lint, cryptography-test, and production-build checks"],
   metrics: "No production performance or user-impact metrics are published until they have been measured."
 } as const;
 
@@ -55,20 +55,3 @@ export const timeline = [
     kind: "project"
   }
 ] as const;
-
-
-export const repoQualityKit = {
-  title: "Repo Quality Kit",
-  category: "Open-source developer tooling",
-  status: "Released · v0.2.0",
-  description: "A local-first Python CLI and reusable GitHub Action that audits repository-readiness signals across 14 development ecosystem families. It inspects metadata and marker files without executing the target repository's code or uploading its contents.",
-  stack: ["Python", "GitHub Actions", "Cross-platform CI", "CodeQL"],
-  outcomes: [
-    "10 repository-readiness checks with text, JSON, Markdown, and Actions output formats",
-    "14 ecosystem families across Windows, macOS, and Linux",
-    "Windows x64 executable, portable ZIP, Python wheel, source archive, and SHA-256 checksums"
-  ],
-  metrics: "Published release v0.2.0. The score measures detectable repository signals; it is not a code-quality or vulnerability certification.",
-  repositoryUrl: "https://github.com/dhruvkumark005-ui/repo-hygiene-check",
-  releaseUrl: "https://github.com/dhruvkumark005-ui/repo-hygiene-check/releases/tag/v0.2.0"
-} as const;
