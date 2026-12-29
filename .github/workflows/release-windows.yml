@@ -85,7 +85,7 @@ jobs:
           $env:PATH = "$wixBin;$env:PATH"
           $wixBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           $wixRoot = Split-Path -Parent $wixBin
-          $wixRoot | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 -InputObject { $_ }
+          $("WIX=$wixRoot") | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
           $existingMakensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
           if (-not $existingMakensis) {
@@ -102,8 +102,9 @@ jobs:
             throw "NSIS makensis.exe was not found; setup installer packaging cannot continue."
           }
 
-          candle.exe -help | Out-Null
-          makensis.exe /VERSION
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) { throw "candle.exe is not on PATH." }
+          if (-not (Get-Command light.exe -ErrorAction SilentlyContinue)) { throw "light.exe is not on PATH." }
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) { throw "makensis.exe is not on PATH." }
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
 
