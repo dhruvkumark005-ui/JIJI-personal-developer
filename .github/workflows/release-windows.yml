@@ -110,13 +110,13 @@ jobs:
           $bundleFiles = Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -File
           $msiFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.msi' })
           $setupFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.exe' })
-          $portableExe = Join-Path $env:GITHUB_WORKSPACE "src-tauri/target/release/jiji-personal-developer.exe"
-          if ($msiFiles.Count -lt 1) { throw "The MSI installer was not generated." }
-          if ($setupFiles.Count -lt 1) { throw "The NSIS setup executable was not generated." }
-          if (-not (Test-Path -LiteralPath $portableExe -PathType Leaf)) { throw "The standalone Tauri executable was not generated at $portableExe." }
-          foreach ($installer in $msiFiles) { Copy-Item $installer.FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64.msi") }
-          foreach ($installer in $setupFiles) { Copy-Item $installer.FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-setup.exe") }
-          Copy-Item $portableExe -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-portable.exe")
+          $portableCandidates = @(Get-ChildItem -Path "src-tauri/target/release" -File -Filter "*.exe" | Where-Object { $_.BaseName -match "^jiji[-_]personal[-_]developer$" })
+          if ($msiFiles.Count -ne 1) { throw "Expected exactly one MSI installer, found $($msiFiles.Count)." }
+          if ($setupFiles.Count -ne 1) { throw "Expected exactly one NSIS setup executable, found $($setupFiles.Count)." }
+          if ($portableCandidates.Count -ne 1) { throw "Expected exactly one standalone JIJI executable in src-tauri/target/release, found $($portableCandidates.Count)." }
+          Copy-Item $msiFiles[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64.msi")
+          Copy-Item $setupFiles[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-setup.exe")
+          Copy-Item $portableCandidates[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-portable.exe")
           $checksumLines = Get-ChildItem -Path $releaseDir -File | Sort-Object Name | ForEach-Object {
             $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
@@ -125,7 +125,7 @@ jobs:
           Get-ChildItem $releaseDir | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
           target_commitish: ${{ github.sha }}
