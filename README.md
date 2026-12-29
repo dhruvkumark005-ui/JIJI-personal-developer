@@ -60,6 +60,9 @@ flowchart TD
 - The contact form is intentionally inactive until `NEXT_PUBLIC_CONTACT_ENDPOINT` is configured with an HTTPS form provider. A client-side honeypot is only a minor anti-spam layer; the provider must enforce server-side abuse controls.
 - The encrypted dossier is not bundled. The owner must create and distribute an encrypted JSON file separately. No private phone number, email, résumé, passphrase, or personal reference is committed to this public repository.
 - “Local-only” means the encryption and decryption operations run in the current browser or desktop WebView. It does not protect data from a compromised device, malicious browser extensions, or altered client code.
+- Closing the dossier drawer drops the file, passphrase, and plaintext references from its React component state and invalidates pending asynchronous reads/decryptions. Browsers do not guarantee physical zeroization of JavaScript strings, and clipboard contents are outside the app's control.
+- The repository uses React Three Fiber 9.8.2. Its v9 store creates a Three.js `Clock` internally when a Canvas mounts, which can emit the r183+ deprecation warning even though application source does not instantiate a Clock. The app's `useFrame` callback uses the `delta` supplied by R3F. This is an upstream dependency warning, not an application exception. Do not monkey-patch Three.js or edit `node_modules`; upgrade only when a stable, compatible R3F release adopts the Timer/RAF timing API. See the [R3F tracking issue](https://github.com/pmndrs/react-three-fiber/issues/3741) and [v10 migration notes](https://r3f.docs.pmnd.rs/next/migration/v10).
+- The repository's `public/_headers` file is a Cloudflare Pages header configuration; GitHub Pages does not apply it as an HTTP response-header policy. Deploy behind a host that supports custom response headers to enforce the configured CSP and related browser protections.
 
 ## Quick start
 
@@ -84,7 +87,7 @@ Open `http://localhost:3000`.
 npm run verify
 ```
 
-`npm run verify` runs the security preflight, strict TypeScript check, ESLint, crypto unit tests, and production build. `npm run build` produces the static site in `out/`. The same output is consumed by Tauri.
+`npm run verify` runs the security preflight, the application-source Three.js clock regression check, strict TypeScript check, ESLint, crypto unit tests, and production build. `npm run check:three-clock` scans only `src/`; it deliberately does not inspect or patch library internals in `node_modules/`. `npm run build` produces the static site in `out/`. The same output is consumed by Tauri.
 
 ### Configure the contact form
 

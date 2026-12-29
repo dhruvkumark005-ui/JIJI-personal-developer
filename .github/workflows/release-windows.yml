@@ -114,6 +114,7 @@ jobs:
       - name: Verify source before packaging
         run: |
           npm run security:scan
+          npm run check:three-clock
           npm run typecheck
           npm run lint
           npm run test:run
