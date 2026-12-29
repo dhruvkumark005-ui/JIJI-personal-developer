@@ -62,7 +62,65 @@ async function inspectDirectory(directory) {
   }
 }
 
+async function validateCspPolicies() {
+  const tauriPath = join(root, "src-tauri/tauri.conf.json");
+  const vercelPath = join(root, "vercel.json");
+  const cloudflareHeadersPath = join(root, "public/_headers");
+
+  try {
+    const config = JSON.parse(await readFile(tauriPath, "utf8"));
+    const productionCsp = config?.app?.security?.csp;
+    const developmentCsp = config?.app?.security?.devCsp;
+
+    if (typeof productionCsp !== "string" || productionCsp.length === 0) {
+      failures.push("src-tauri/tauri.conf.json: production Content Security Policy is missing");
+    } else if (productionCsp.includes("'unsafe-eval'")) {
+      failures.push("src-tauri/tauri.conf.json: production CSP must not include 'unsafe-eval'");
+    }
+
+    if (typeof developmentCsp !== "string" || !developmentCsp.includes("'unsafe-eval'")) {
+      failures.push("src-tauri/tauri.conf.json: development CSP must explicitly allow React development eval");
+    }
+
+    const productionDirectives = ["default-src 'self'", "object-src 'none'", "base-uri 'self'"];
+    for (const directive of productionDirectives) {
+      if (typeof productionCsp !== "string" || !productionCsp.includes(directive)) {
+        failures.push(`src-tauri/tauri.conf.json: production CSP is missing ${directive}`);
+      }
+    }
+  } catch (error) {
+    failures.push(`src-tauri/tauri.conf.json: could not validate CSP configuration (${error instanceof Error ? error.message : "invalid JSON"})`);
+  }
+
+  try {
+    const config = JSON.parse(await readFile(vercelPath, "utf8"));
+    const policies = (config.headers ?? []).flatMap((entry) => entry.headers ?? []);
+    const header = policies.find((entry) => entry.key?.toLowerCase() === "content-security-policy");
+    if (typeof header?.value !== "string" || header.value.length === 0) {
+      failures.push("vercel.json: Content-Security-Policy response header is missing");
+    } else if (header.value.includes("'unsafe-eval'")) {
+      failures.push("vercel.json: production CSP must not include 'unsafe-eval'");
+    }
+  } catch (error) {
+    failures.push(`vercel.json: could not validate CSP configuration (${error instanceof Error ? error.message : "invalid JSON"})`);
+  }
+
+  try {
+    const headers = await readFile(cloudflareHeadersPath, "utf8");
+    const cspLine = headers.split("\n").find((line) => line.trimStart().toLowerCase().startsWith("content-security-policy:"));
+    const cspValue = cspLine?.slice(cspLine.indexOf(":") + 1).trim();
+    if (!cspValue) {
+      failures.push("public/_headers: Content-Security-Policy response header is missing");
+    } else if (cspValue.includes("'unsafe-eval'")) {
+      failures.push("public/_headers: production CSP must not include 'unsafe-eval'");
+    }
+  } catch (error) {
+    failures.push(`public/_headers: could not validate CSP configuration (${error instanceof Error ? error.message : "file missing"})`);
+  }
+}
+
 await inspectDirectory(root);
+await validateCspPolicies();
 if (failures.length > 0) {
   console.error('Public repository security preflight failed:');
   for (const failure of failures) console.error(`- ${failure}`);
