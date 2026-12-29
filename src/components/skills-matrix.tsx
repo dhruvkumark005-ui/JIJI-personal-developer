@@ -28,7 +28,7 @@ export function SkillsMatrix() {
         <p className="section-intro">A transparent map of technologies used in current builds. “Applied” means visible in this repository; “Exploring” means the implementation path is documented but not yet validated in a released product.</p>
       </div>
 
-      <div className="skills-filters" aria-label="Filter technical skills">
+      <div className="skills-filters" role="group" aria-label="Filter technical skills">
         <div className="filter-group"><span className="filter-label">Evidence depth</span><div className="filter-options" role="group" aria-label="Filter by evidence depth">{proofs.map((item) => <button key={item} type="button" aria-pressed={proofFilter === item} className={proofFilter === item ? "filter-active" : ""} onClick={() => setProofFilter(item)}>{item}</button>)}</div></div>
         <div className="filter-group"><span className="filter-label">Business outcome</span><div className="filter-options" role="group" aria-label="Filter by business outcome">{outcomes.map((item) => <button key={item} type="button" aria-pressed={outcomeFilter === item} className={outcomeFilter === item ? "filter-active" : ""} onClick={() => setOutcomeFilter(item)}>{item}</button>)}</div></div>
         <div className="filter-group"><span className="filter-label">Engineering domain</span><div className="filter-options" role="group" aria-label="Filter by engineering domain">{categories.map((item) => <button key={item} type="button" aria-pressed={categoryFilter === item} className={categoryFilter === item ? "filter-active" : ""} onClick={() => setCategoryFilter(item)}>{item}</button>)}</div></div>
