@@ -211,7 +211,7 @@ export function PortfolioShell() {
             <div className="hero-actions">
               <a className="button button-primary" href="#work">Explore projects <span aria-hidden="true">↘</span></a>
               <button ref={dossierTriggerRef} className="button button-secondary" type="button" onClick={() => setDossierOpen(true)}>Unlock encrypted dossier <span aria-hidden="true">↗</span></button>
-              <a className="button button-secondary" href={`${profile.repositoryUrl}/releases`} target="_blank" rel="noreferrer">Download Windows app <span aria-hidden="true">↗</span></a>
+              <a className="button button-secondary" href={`${profile.repositoryUrl}/actions/workflows/release-windows.yml`} target="_blank" rel="noreferrer">Windows build pipeline <span aria-hidden="true">↗</span></a>
             </div>
             <div className="hero-meta"><span>WEB / DESKTOP</span><span>LOCAL-FIRST PRIVACY</span><span>OPEN SOURCE PRACTICE</span></div>
           </div>
