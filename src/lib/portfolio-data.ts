@@ -4,7 +4,7 @@ export const profile = {
   statement: "I build useful software, explore the edges of the web, and turn complex ideas into working systems.",
   githubHandle: "dhruvkumark005-ui",
   githubUrl: "https://github.com/dhruvkumark005-ui",
-  repositoryUrl: "https://github.com/dhruvkumark005-ui/jiji-personal-developer",
+  repositoryUrl: "https://github.com/dhruvkumark005-ui/JIJI-personal-developer",
   location: "India",
   availability: "Open to learning, collaboration, and thoughtful engineering conversations."
 } as const;
