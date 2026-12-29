@@ -1,11 +1,17 @@
-# GitHub release launch metadata
+# JIJI Personal Developer — release operations
 
-Use this metadata after the repository has been created as `dhruvkumark005-ui/jiji-personal-developer`.
+This repository publishes one installable desktop product: **JIJI Personal Developer**. The website and Windows app are two delivery targets for the same portfolio. Do not present unrelated tools as installable downloads from this site.
+
+## Current release state
+
+- The `v1.0.0` Windows x64 release is published with MSI, NSIS setup, portable executable, and SHA-256 checksums.
+- The source is prepared as `1.0.1` in `package.json`, `package-lock.json`, and `src-tauri/tauri.conf.json`.
+- The `v1.0.1` installer is not published until the Windows Desktop Release workflow succeeds from `main` and the resulting assets appear on GitHub Releases.
 
 ## Repository About description
 
 ```text
-A privacy-first developer portfolio with interactive WebGL, evidence-led skills, local AES-GCM tools, and a native Windows desktop build.
+A cinematic developer portfolio with a privacy-first workspace, interactive WebGL, and a native Windows desktop app.
 ```
 
 ## GitHub topics
@@ -14,15 +20,20 @@ A privacy-first developer portfolio with interactive WebGL, evidence-led skills,
 portfolio, developer-portfolio, nextjs, typescript, threejs, webgl, react-three-fiber, gsap, tailwindcss, web-crypto, aes-gcm, tauri, windows-app, creative-technology, github-actions
 ```
 
-## First public release commands
+## Publish v1.0.1
 
-Run only after the first push is merged to `main`, the CI workflow is green, and the owner has reviewed the public profile content.
+1. Merge the prepared source changes into `main` after required CI and both CodeQL languages pass.
+2. Open **Actions → Windows Desktop Release → Run workflow**.
+3. Select `main` and enter `v1.0.1` in the `release_tag` input.
+4. Run the workflow. It audits dependencies and application source, performs the Three.js Clock guard, strict TypeScript, ESLint, cryptography tests, the production build, then packages Windows MSI, NSIS setup, and portable executables.
+5. Announce v1.0.1 only after the run succeeds and the GitHub Release contains all three binaries and `SHA256SUMS.txt`.
 
-```bash
-git add .
-git commit -m "feat: release v1.0.0 cinematic portfolio & windows installer"
-git tag v1.0.0
-git push origin main --tags
+The release should not be described as installable from the refreshed source until step 5 is complete. Windows binaries are currently unsigned; disclose the unknown-publisher SmartScreen prompt. A checksum is not a code signature.
+
+## Official download
+
+```text
+https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest
 ```
 
-A tag starts the Windows release workflow. The public release is not complete until the workflow succeeds and the MSI, NSIS setup executable, portable executable, and checksum file appear on the GitHub Releases page.
+For user-facing Windows setup instructions, see [INSTALL-WINDOWS.md](../INSTALL-WINDOWS.md).
