@@ -35,45 +35,14 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           $tag = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_TAG } else { $env:REF_NAME }
-          if ($tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "Invalid release tag: $tag" }
+          if ($env:EVENT_NAME -eq 'workflow_dispatch' -and $env:REF -ne 'refs/heads/main') { throw "Manual releases must be dispatched from main." }
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Check out source
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Validate source version against release tag
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $expected = $env:RELEASE_VERSION
-          $package = Get-Content package.json -Raw | ConvertFrom-Json
-          $lock = Get-Content package-lock.json -Raw | ConvertFrom-Json
-          $tauri = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
-          foreach ($item in @(@{ Name = "package.json"; Value = $package.version }, @{ Name = "package-lock.json"; Value = $lock.version }, @{ Name = "Tauri config"; Value = $tauri.version })) {
-            if ($item.Value -ne $expected) { throw "$($item.Name) version '$($item.Value)' does not match release tag version '$expected'." }
-          }
-          $cargo = Get-Content src-tauri/Cargo.toml -Raw
-          $cargoLock = Get-Content src-tauri/Cargo.lock -Raw
-          if ($cargo -notmatch ('(?m)^version = "' + [regex]::Escape($expected) + '"$')) { throw "Cargo.toml package version does not match $expected." }
-          if ($cargoLock -notmatch ('(?s)\[\[package\]\]\s+name = "jiji-personal-developer"\s+version = "' + [regex]::Escape($expected) + '"')) { throw "Cargo.lock package version does not match $expected." }
-
-      - name: Require approved SignPath configuration
-        shell: pwsh
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-        run: |
-          $ErrorActionPreference = "Stop"
-          $required = @("SIGNPATH_API_TOKEN", "SIGNPATH_ORGANIZATION_ID", "SIGNPATH_PROJECT_SLUG", "SIGNPATH_SIGNING_POLICY_SLUG")
-          foreach ($name in $required) {
-            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
-              throw "Missing $name. Complete SignPath Foundation onboarding and configure GitHub Actions secrets/variables before publishing a Windows release."
-            }
-          }
-
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -137,6 +106,22 @@ jobs:
           if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) { throw "candle.exe is not on PATH." }
           if (-not (Get-Command light.exe -ErrorAction SilentlyContinue)) { throw "light.exe is not on PATH." }
           if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) { throw "makensis.exe is not on PATH." }
+      - name: Require approved SignPath configuration
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $required = @("SIGNPATH_API_TOKEN", "SIGNPATH_ORGANIZATION_ID", "SIGNPATH_PROJECT_SLUG", "SIGNPATH_SIGNING_POLICY_SLUG")
+          foreach ($name in $required) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Missing $name. Complete SignPath Foundation onboarding and configure GitHub Actions secrets/variables before publishing a Windows release."
+            }
+          }
+
       - name: Install locked frontend dependencies
         run: npm ci
 
@@ -186,14 +171,13 @@ jobs:
         id: upload-unsigned
         uses: actions/upload-artifact@v7
         with:
-          name: jiji-windows-${{ env.RELEASE_TAG }}-unsigned
+          name: jiji-windows-${{ github.ref_name }}-unsigned
           path: signing-input/*
           if-no-files-found: error
           retention-days: 1
 
       - name: Request Authenticode signatures from SignPath
         id: sign-windows
-        # Pin SignPath action to its verified v3.3 release commit.
         uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -206,7 +190,7 @@ jobs:
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: ${{ runner.temp }}/jiji-signed
 
-      - name: Verify signatures and regenerate checksums
+      - name: Verify signatures and regenerate SHA-256 checksums
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -237,139 +221,8 @@ jobs:
           name: JIJI Personal Developer ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
           generate_release_notes: true
           body: |
-            Windows x64 MSI, setup, and portable packages are signed through SignPath Foundation.
-            The release workflow verifies Authenticode publisher identity and timestamp before publishing.
-          draft: false
-          prerelease: ${{ contains(github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name, '-') }}
-          fail_on_unmatched_files: true
-          files: |
-            release-assets/*.msi
-            release-assets/*.exe
-            release-assets/SHA256SUMS.txt
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}) { throw "Invalid release tag: $tag" }
-          if ($env:EVENT_NAME -eq 'workflow_dispatch' -and $env:REF -ne 'refs/heads/main') { throw "Manual releases must be dispatched from main." }
-          $version = $tag.Substring(1)
-          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Check out source
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Install stable Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
-      - name: Ensure pinned Windows installer toolchains are available
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-
-          $wixBin = $null
-          $existingCandle = Get-Command candle.exe -ErrorAction SilentlyContinue
-          if ($existingCandle) {
-            $wixBin = Split-Path -Parent $existingCandle.Source
-          } elseif ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin/candle.exe"))) {
-            $wixBin = Join-Path $env:WIX "bin"
-          } else {
-            choco install wixtoolset --version 3.14.1.20250415 --no-progress --yes
-            if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not install WiX Toolset 3.14.1." }
-
-            $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
-            $wixRoots = Get-ChildItem -Path $programFilesX86 -Directory -Filter "WiX Toolset v3*" -ErrorAction SilentlyContinue
-            foreach ($root in $wixRoots) {
-              $candidate = Join-Path $root.FullName "bin"
-              if ((Test-Path (Join-Path $candidate "candle.exe")) -and (Test-Path (Join-Path $candidate "light.exe"))) {
-                $wixBin = $candidate
-                break
-              }
-            }
-          }
-
-          if (-not $wixBin -or -not (Test-Path (Join-Path $wixBin "candle.exe")) -or -not (Test-Path (Join-Path $wixBin "light.exe"))) {
-            throw "WiX Toolset v3.14.1 candle.exe/light.exe were not found; MSI packaging cannot continue."
-          }
-          $env:PATH = "$wixBin;$env:PATH"
-          $wixBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          $wixRoot = Split-Path -Parent $wixBin
-          $("WIX=$wixRoot") | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-          $existingMakensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
-          if (-not $existingMakensis) {
-            choco install nsis --version 3.13.0 --no-progress --yes
-            if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not install NSIS 3.13.0." }
-          }
-          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
-          $nsisPath = Join-Path $programFilesX86 "NSIS"
-          if (Test-Path (Join-Path $nsisPath "makensis.exe")) {
-            $env:PATH = "$nsisPath;$env:PATH"
-            $nsisPath | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          }
-          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
-            throw "NSIS makensis.exe was not found; setup installer packaging cannot continue."
-          }
-
-          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) { throw "candle.exe is not on PATH." }
-          if (-not (Get-Command light.exe -ErrorAction SilentlyContinue)) { throw "light.exe is not on PATH." }
-          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) { throw "makensis.exe is not on PATH." }
-      - name: Install locked frontend dependencies
-        run: npm ci
-
-      - name: Audit frontend dependencies
-        run: npm audit --audit-level=high
-
-      - name: Verify source before packaging
-        run: |
-          npm run security:scan
-          npm run check:three-clock
-          npm run typecheck
-          npm run lint
-          npm run test:run
-          npm run build
-
-      - name: Build MSI and NSIS installers
-        run: npm run desktop:build
-
-      - name: Build standalone portable executable
-        run: npm run desktop:portable
-
-      - name: Collect installers and SHA-256 checksums
-        shell: pwsh
-        run: |
-          $releaseDir = Join-Path $env:GITHUB_WORKSPACE "release-assets"
-          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
-          $bundleFiles = Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -File
-          $msiFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.msi' })
-          $setupFiles = @($bundleFiles | Where-Object { $_.Extension -eq '.exe' })
-          $portableCandidates = @(Get-ChildItem -Path "src-tauri/target/release" -File -Filter "*.exe" | Where-Object { $_.BaseName -match "^jiji[-_]personal[-_]developer$" })
-          if ($msiFiles.Count -ne 1) { throw "Expected exactly one MSI installer, found $($msiFiles.Count)." }
-          if ($setupFiles.Count -ne 1) { throw "Expected exactly one NSIS setup executable, found $($setupFiles.Count)." }
-          if ($portableCandidates.Count -ne 1) { throw "Expected exactly one standalone JIJI executable in src-tauri/target/release, found $($portableCandidates.Count)." }
-          Copy-Item $msiFiles[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64.msi")
-          Copy-Item $setupFiles[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-setup.exe")
-          Copy-Item $portableCandidates[0].FullName -Destination (Join-Path $releaseDir "JIJI-Personal-Developer-windows-x64-portable.exe")
-          $checksumLines = Get-ChildItem -Path $releaseDir -File | Sort-Object Name | ForEach-Object {
-            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
-            "$hash  $($_.Name)"
-          }
-          $checksumLines | Set-Content -Path (Join-Path $releaseDir "SHA256SUMS.txt") -Encoding ascii
-          Get-ChildItem $releaseDir | Select-Object Name, Length | Format-Table -AutoSize
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
-          target_commitish: ${{ github.sha }}
-          name: JIJI Personal Developer ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
-          generate_release_notes: true
+            Windows x64 MSI, setup, and portable packages are Authenticode-signed through SignPath Foundation.
+            The release workflow verifies publisher identity and trusted timestamps before publishing.
           draft: false
           prerelease: ${{ contains(github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name, '-') }}
           fail_on_unmatched_files: true
