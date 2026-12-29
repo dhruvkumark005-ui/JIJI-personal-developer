@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "Semantic version tag to publish (for example v1.0.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.0.1"
         type: string
 
 permissions:
