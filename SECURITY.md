@@ -20,6 +20,7 @@ Do not publish exploitable details in a public issue. Use GitHub's private vulne
 - The encryption feature has automated round-trip, wrong-passphrase, malformed-envelope, tampering, random-salt/IV, and oversized-input tests. Those tests do not constitute a formal cryptographic audit.
 - The contact form is disabled unless an HTTPS provider endpoint is configured. The provider, not this static frontend, must enforce server-side validation, rate limits, spam detection, retention limits, and secure delivery.
 - Vercel response headers are configured in `vercel.json`; Cloudflare Pages can use `public/_headers`. GitHub Pages does not support arbitrary response-header configuration. Hosting providers must be checked independently.
+- Tauri uses a separate development CSP that permits `unsafe-eval` only for the local React/Next.js development server. The bundled production CSP does not include `unsafe-eval`.
 - The Tauri capability is intentionally limited to the core default permission set. Do not add shell, filesystem, or network permissions without a concrete requirement and review.
 - The Windows WebView2 bootstrapper downloads the runtime when needed. A completely offline installer would require bundling the WebView2 offline installer and would significantly increase package size.
 
