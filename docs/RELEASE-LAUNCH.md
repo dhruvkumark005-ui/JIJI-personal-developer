@@ -5,7 +5,7 @@ This repository publishes one installable desktop product: **JIJI Personal Devel
 ## Current release state
 
 - The `v1.0.0` Windows x64 release is published with MSI, NSIS setup, portable executable, and SHA-256 checksums.
-- The source is prepared as `1.0.1` in `package.json`, `package-lock.json`, and `src-tauri/tauri.conf.json`.
+- The source is prepared as `1.0.1` in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`.
 - The `v1.0.1` installer is not published until the Windows Desktop Release workflow succeeds from `main` and the resulting assets appear on GitHub Releases.
 
 ## Repository About description
