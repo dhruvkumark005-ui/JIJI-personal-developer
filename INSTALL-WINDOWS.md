@@ -52,7 +52,7 @@ A trusted publisher identity requires a separately obtained code-signing certifi
 - Renders the WebGL experience where supported and uses a fallback when WebGL is unavailable.
 - Offers local AES-256-GCM encryption and decryption for optional dossier files in the current app session.
 - Does not provide a JIJI-hosted user account, cloud storage, backend database, or remote secret vault.
-- Does not install Repo Quality Kit or any other separate developer tool.
+- Does not install any separate developer tool or background service.
 
 The encryption workspace is an engineering demonstration, not an independently audited password manager or regulated secrets vault. Do not use it for high-value or regulated secrets without a separate security review.
 
