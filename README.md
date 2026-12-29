@@ -20,7 +20,7 @@
   </p>
 </div>
 
-> **Distribution state:** the web experience is live, and the official Releases page contains a Windows x64 MSI, NSIS setup executable, portable executable, and SHA-256 checksum file for v1.0.0. The current source is prepared as v1.0.1; the earlier v1.0.0 binaries do not include changes merged after their tag. Publish v1.0.1 only after the updated source passes CI and its matching Windows release workflow succeeds.
+> **Distribution state:** the web experience is live, and the official Releases page contains a Windows x64 MSI, NSIS setup executable, portable executable, and SHA-256 checksum file for v1.0.0. The current source is prepared as v1.0.1; the earlier v1.0.0 binaries do not include changes merged after their tag. Publish v1.0.1 only after the updated source passes CI and its matching Windows release workflow succeeds. The current v1.0.0 binaries are unsigned; the refreshed Windows release pipeline now requires SignPath Authenticode signing and signature verification before it can publish v1.0.1.
 
 ## Why this repository is different
 
@@ -201,6 +201,13 @@ Verify the downloaded executable against the checksum from the same official rel
 - [ ] Optional passkey-based dossier access after a separate security review
 - [ ] Signed Windows installers and verified publisher identity
 - [ ] Independent accessibility and application-security review
+
+## Security and signing
+
+- [Code signing policy](./docs/CODE_SIGNING.md) — current status, maintainer roles, SignPath onboarding, and release verification.
+- [Privacy notice](./PRIVACY.md) — hosting, contact, microphone, encryption, and desktop runtime data boundaries.
+
+Windows v1.0.0 installers are unsigned. The next Windows release workflow will stop unless SignPath credentials are configured and the returned MSI, setup executable, and portable executable pass Authenticode publisher and timestamp checks. Do not describe a release as signed before those checks have succeeded.
 
 ## Governance
 

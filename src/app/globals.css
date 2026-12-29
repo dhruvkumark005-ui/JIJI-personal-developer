@@ -460,3 +460,13 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   .contact-offline { min-height: 250px; padding: 24px 20px; }
   .contact-offline-foot { margin-top: 24px; }
 }
+
+.release-note-download > div > .text-button {
+  display: inline-flex;
+  margin-top: 11px;
+  color: var(--accent);
+  font-size: 10px;
+}
+.release-note-download > div > .text-button:hover {
+  color: #b4f2e9;
+}
