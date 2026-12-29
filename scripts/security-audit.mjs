@@ -107,10 +107,11 @@ async function validateCspPolicies() {
 
   try {
     const headers = await readFile(cloudflareHeadersPath, "utf8");
-    const match = headers.match(/^\\s*Content-Security-Policy:\\s*(.+)$/im);
-    if (!match?.[1]) {
+    const cspLine = headers.split("\n").find((line) => line.trimStart().toLowerCase().startsWith("content-security-policy:"));
+    const cspValue = cspLine?.slice(cspLine.indexOf(":") + 1).trim();
+    if (!cspValue) {
       failures.push("public/_headers: Content-Security-Policy response header is missing");
-    } else if (match[1].includes("'unsafe-eval'")) {
+    } else if (cspValue.includes("'unsafe-eval'")) {
       failures.push("public/_headers: production CSP must not include 'unsafe-eval'");
     }
   } catch (error) {
