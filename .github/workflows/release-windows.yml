@@ -53,38 +53,57 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Ensure Windows installer toolchains are available
+      - name: Ensure pinned Windows installer toolchains are available
         shell: pwsh
         run: |
-          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
-            choco install wixtoolset --no-progress --yes
-            $wixRoots = Get-ChildItem -Path "${env:ProgramFiles(x86)}" -Directory -Filter "WiX Toolset v3*" -ErrorAction SilentlyContinue
+          $ErrorActionPreference = "Stop"
+
+          $wixBin = $null
+          $existingCandle = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if ($existingCandle) {
+            $wixBin = Split-Path -Parent $existingCandle.Source
+          } elseif ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin/candle.exe"))) {
+            $wixBin = Join-Path $env:WIX "bin"
+          } else {
+            choco install wixtoolset --version 3.14.1.20250415 --no-progress --yes
+            if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not install WiX Toolset 3.14.1." }
+
+            $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+            $wixRoots = Get-ChildItem -Path $programFilesX86 -Directory -Filter "WiX Toolset v3*" -ErrorAction SilentlyContinue
             foreach ($root in $wixRoots) {
-              $bin = Join-Path $root.FullName "bin"
-              if (Test-Path (Join-Path $bin "candle.exe")) {
-                $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              $candidate = Join-Path $root.FullName "bin"
+              if ((Test-Path (Join-Path $candidate "candle.exe")) -and (Test-Path (Join-Path $candidate "light.exe"))) {
+                $wixBin = $candidate
                 break
               }
             }
-            if ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin"))) {
-              (Join-Path $env:WIX "bin") | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-            }
-          }
-          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
-            choco install nsis --no-progress --yes
-            $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
-            $nsisPath = Join-Path $programFilesX86 "NSIS"
-            if (Test-Path $nsisPath) { $nsisPath | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8 }
-          }
-          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue) -and -not ($env:WIX -and (Test-Path (Join-Path $env:WIX "bin")))) {
-            throw "WiX Toolset v3 is required for MSI packaging but was not found on the runner."
-          }
-          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
-          $nsisBinary = Join-Path (Join-Path $programFilesX86 "NSIS") "makensis.exe"
-          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue) -and -not (Test-Path $nsisBinary)) {
-            throw "NSIS is required for the Windows setup executable but was not found after installation."
           }
 
+          if (-not $wixBin -or -not (Test-Path (Join-Path $wixBin "candle.exe")) -or -not (Test-Path (Join-Path $wixBin "light.exe"))) {
+            throw "WiX Toolset v3.14.1 candle.exe/light.exe were not found; MSI packaging cannot continue."
+          }
+          $env:PATH = "$wixBin;$env:PATH"
+          $wixBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          $wixRoot = Split-Path -Parent $wixBin
+          $wixRoot | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8 -InputObject { $_ }
+
+          $existingMakensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+          if (-not $existingMakensis) {
+            choco install nsis --version 3.13.0 --no-progress --yes
+            if ($LASTEXITCODE -ne 0) { throw "Chocolatey could not install NSIS 3.13.0." }
+          }
+          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+          $nsisPath = Join-Path $programFilesX86 "NSIS"
+          if (Test-Path (Join-Path $nsisPath "makensis.exe")) {
+            $env:PATH = "$nsisPath;$env:PATH"
+            $nsisPath | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            throw "NSIS makensis.exe was not found; setup installer packaging cannot continue."
+          }
+
+          candle.exe -help | Out-Null
+          makensis.exe /VERSION
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
 
