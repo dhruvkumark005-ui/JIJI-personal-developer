@@ -105,8 +105,11 @@ jobs:
           if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) { throw "candle.exe is not on PATH." }
           if (-not (Get-Command light.exe -ErrorAction SilentlyContinue)) { throw "light.exe is not on PATH." }
           if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) { throw "makensis.exe is not on PATH." }
-      - name: Install frontend dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install locked frontend dependencies
+        run: npm ci
+
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=high
 
       - name: Verify source before packaging
         run: |
