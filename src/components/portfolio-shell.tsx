@@ -10,7 +10,7 @@ import { DossierVault } from "@/components/dossier-vault";
 import { EncryptionStudio } from "@/components/encryption-studio";
 import { SkillsMatrix } from "@/components/skills-matrix";
 import { EngineeringNotes } from "@/components/engineering-notes";
-import { profile, project, repoQualityKit, roles, timeline } from "@/lib/portfolio-data";
+import { profile, project, roles, timeline } from "@/lib/portfolio-data";
 
 const HeroCanvas = dynamic(() => import("@/components/hero-canvas"), {
   ssr: false,
@@ -192,7 +192,7 @@ export function PortfolioShell() {
       <header className="site-header">
         <a className="brand-lockup" href="#top" aria-label="JIJI Personal Developer home"><span className="brand-mark">J.</span><span>JIJI <small>PERSONAL DEVELOPER</small></span></a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="#work">Work</a><a href="#skills">Capabilities</a><a href="#notes">Field notes</a><a href="#encryption">Privacy</a><a href="#contact">Contact</a>
+          <a href="#work">Work</a><a href="#skills">Capabilities</a><a href="#notes">Field notes</a><a href="#download">Download</a><a href="#encryption">Privacy</a><a href="#contact">Contact</a>
         </nav>
         <div className="header-actions">
           <button className="utility-toggle" type="button" onClick={toggleMotion} aria-label={`Motion preference: ${motionMode}`} title={`Motion preference: ${motionMode}`}>{reducedMotion ? "Motion off" : "Motion on"}</button>
@@ -211,7 +211,7 @@ export function PortfolioShell() {
             <div className="hero-actions">
               <a className="button button-primary" href="#work">Explore projects <span aria-hidden="true">↘</span></a>
               <button ref={dossierTriggerRef} className="button button-secondary" type="button" onClick={() => setDossierOpen(true)}>Unlock encrypted dossier <span aria-hidden="true">↗</span></button>
-              <a className="button button-secondary" href={`${profile.repositoryUrl}/actions/workflows/release-windows.yml`} target="_blank" rel="noreferrer">Windows build pipeline <span aria-hidden="true">↗</span></a>
+              <a className="button button-secondary" href={`${profile.repositoryUrl}/releases/latest`} target="_blank" rel="noreferrer">Download for Windows <span aria-hidden="true">↓</span></a>
             </div>
             <div className="hero-meta"><span>WEB / DESKTOP</span><span>LOCAL-FIRST PRIVACY</span><span>OPEN SOURCE PRACTICE</span></div>
           </div>
@@ -255,7 +255,7 @@ export function PortfolioShell() {
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-reveal>
             <div><p className="eyebrow">Selected work / 04</p><h2 id="work-title">One build at a time.<br /><em>Nothing inflated.</em></h2></div>
-            <p className="section-intro">Projects are presented with their actual status and evidence. Performance numbers are intentionally omitted until they can be reproduced and measured.</p>
+            <p className="section-intro">This is the primary public build: inspect its architecture, explore the privacy workspace, or install the Windows desktop edition. Every claim stays tied to visible implementation and release evidence.</p>
           </div>
           <article className="project-feature" data-reveal>
             <div className="project-art" role="img" aria-label="Abstract visual representation of the portfolio engineering system">
@@ -269,25 +269,7 @@ export function PortfolioShell() {
               <div className="stack-tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
               <ul className="project-outcomes">{project.outcomes.map((item) => <li key={item}>{item}</li>)}</ul>
               <p className="metrics-note">{project.metrics}</p>
-              <div className="project-actions"><button ref={projectTriggerRef} className="text-button" type="button" onClick={() => setProjectOpen(true)}>Inspect architecture <span aria-hidden="true">↗</span></button><a className="text-button" href={profile.repositoryUrl} target="_blank" rel="noreferrer">GitHub source <span aria-hidden="true">↗</span></a></div>
-            </div>
-          </article>
-          <article className="project-feature project-feature-secondary" data-reveal>
-            <div className="project-art project-art-terminal" aria-label="Terminal-style visual for Repo Quality Kit">
-              <div className="terminal-window">
-                <div className="terminal-bar"><span /><span /><span /><small>repoquality · audit</small></div>
-                <pre><b>$</b> repoquality . --format markdown{ "\n" }<span>✓ README present</span>{ "\n" }<span>✓ LICENSE present</span>{ "\n" }<span>✓ CI workflow present</span>{ "\n" }<span>✓ SECURITY policy present</span>{ "\n" }<b>→</b> 10 checks · 14 ecosystems</pre>
-              </div>
-              <span className="project-art-label">SYSTEM 02 — OPEN SOURCE TOOLING</span>
-            </div>
-            <div className="project-copy">
-              <div className="project-status-row"><span className="eyebrow">{repoQualityKit.category}</span><span className="status-pill"><span className="status-dot" /> {repoQualityKit.status}</span></div>
-              <h3>{repoQualityKit.title}</h3>
-              <p>{repoQualityKit.description}</p>
-              <div className="stack-tags">{repoQualityKit.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <ul className="project-outcomes">{repoQualityKit.outcomes.map((item) => <li key={item}>{item}</li>)}</ul>
-              <p className="metrics-note">{repoQualityKit.metrics}</p>
-              <div className="project-actions"><a className="text-button" href={repoQualityKit.repositoryUrl} target="_blank" rel="noreferrer">Inspect source <span aria-hidden="true">↗</span></a><a className="text-button" href={repoQualityKit.releaseUrl} target="_blank" rel="noreferrer">View v0.2.0 release <span aria-hidden="true">↗</span></a></div>
+              <div className="project-actions"><button ref={projectTriggerRef} className="text-button" type="button" onClick={() => setProjectOpen(true)}>Inspect architecture <span aria-hidden="true">↗</span></button><a className="text-button" href={`${profile.repositoryUrl}/releases/latest`} target="_blank" rel="noreferrer">Get the Windows app <span aria-hidden="true">↗</span></a><a className="text-button" href={profile.repositoryUrl} target="_blank" rel="noreferrer">GitHub source <span aria-hidden="true">↗</span></a></div>
             </div>
           </article>
         </section>
@@ -304,7 +286,7 @@ export function PortfolioShell() {
             <div className="workflow-arrow" aria-hidden="true">→</div>
             <div className="workflow-outputs"><div className="workflow-node"><span>03A / WEB</span><strong>Static site</strong><small>Vercel · GitHub Pages</small></div><div className="workflow-node"><span>03B / DESKTOP</span><strong>Tauri v2</strong><small>Windows MSI · NSIS setup · portable EXE</small></div></div>
           </div>
-          <div className="release-note" id="desktop-release"><span className="status-dot" /><div><strong>Windows release pipeline configured</strong><p>Installers will appear on the Releases page after a tag build passes. No Windows binary is advertised before the first successful build.</p></div><a className="text-button" href={`${profile.repositoryUrl}/releases`} target="_blank" rel="noreferrer">View releases <span aria-hidden="true">↗</span></a></div>
+          <div className="release-note release-note-download" id="download" data-reveal><span className="status-dot" /><div><strong>JIJI Personal Developer · Windows x64</strong><p>The official Windows desktop build is distributed from this repository. The setup installer is recommended for most PCs; the MSI, portable executable, release notes, and SHA-256 checksums are available on the release page.</p></div><a className="button button-primary" href={`${profile.repositoryUrl}/releases/latest/download/JIJI-Personal-Developer-windows-x64-setup.exe`}>Download setup <span aria-hidden="true">↓</span></a><a className="text-button" href={`${profile.repositoryUrl}/releases/latest`} target="_blank" rel="noreferrer">Other files & checksums <span aria-hidden="true">↗</span></a></div>
         </section>
 
         <EncryptionStudio />
@@ -320,7 +302,7 @@ export function PortfolioShell() {
         <ContactTerminal />
       </main>
 
-      <footer className="site-footer"><a className="brand-lockup" href="#top"><span className="brand-mark">J.</span><span>JIJI <small>PERSONAL DEVELOPER</small></span></a><p>Built with intent. Verified in public.</p><div><a href={profile.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${profile.repositoryUrl}/blob/main/SECURITY.md`} target="_blank" rel="noreferrer">Security ↗</a><span>© {new Date().getFullYear()} JIJI</span></div></footer>
+      <footer className="site-footer"><a className="brand-lockup" href="#top"><span className="brand-mark">J.</span><span>JIJI <small>PERSONAL DEVELOPER</small></span></a><p>Built with intent. Verified in public.</p><div><a href="#download">Download ↗</a><a href={profile.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a><a href={`${profile.repositoryUrl}/blob/main/SECURITY.md`} target="_blank" rel="noreferrer">Security ↗</a><span>© {new Date().getFullYear()} JIJI</span></div></footer>
 
       {projectOpen && <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setProjectOpen(false); }}><section className="dossier-drawer" role="dialog" aria-modal="true" aria-labelledby="architecture-title"><div className="drawer-header"><div><p className="eyebrow">System overview</p><h2 id="architecture-title">Architecture notes</h2></div><button className="icon-button" type="button" autoFocus onClick={() => setProjectOpen(false)} aria-label="Close architecture details">×</button></div><div className="architecture-stack"><div><span>01 / EXPERIENCE</span><strong>Next.js App Router + React</strong><p>Static export for hosting portability, progressive enhancement, and client-side interactions.</p></div><div><span>02 / GRAPHICS</span><strong>Three.js + React Three Fiber</strong><p>Procedural GLSL geometry, bounded pixel ratio, WebGL capability fallback, and motion preference support.</p></div><div><span>03 / PRIVACY</span><strong>Web Crypto API</strong><p>AES-256-GCM with PBKDF2-SHA-256, random 128-bit salt, random 96-bit IV, and authenticated decryption.</p></div><div><span>04 / DISTRIBUTION</span><strong>Tauri v2 + GitHub Actions</strong><p>Windows MSI, NSIS setup, and standalone portable executable builds are produced on a Windows runner and published only after the release job completes.</p></div></div><p className="privacy-disclaimer">This is the intended architecture of the repository. The release page and CI status are the source of truth for what has actually built and shipped.</p></section></div>}
       {dossierOpen && <DossierVault open={dossierOpen} onClose={() => setDossierOpen(false)} />}
