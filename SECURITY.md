@@ -6,7 +6,7 @@ This repository is a public static portfolio and Tauri desktop wrapper. It inclu
 
 ## Supported versions
 
-Security fixes are applied to the latest version on `main`. Published releases, when available, are listed on the GitHub Releases page.
+Security fixes are applied to the latest version on `main`. Published Windows packages are listed on the [official GitHub Releases page](https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases). A release binary may lag behind `main` until its matching tagged Windows build completes.
 
 ## Reporting a vulnerability
 
@@ -23,6 +23,7 @@ Do not publish exploitable details in a public issue. Use GitHub's private vulne
 - Tauri uses a separate development CSP that permits `unsafe-eval` only for the local React/Next.js development server. The bundled production CSP does not include `unsafe-eval`.
 - The Tauri capability is intentionally limited to the core default permission set. Do not add shell, filesystem, or network permissions without a concrete requirement and review.
 - The Windows WebView2 bootstrapper downloads the runtime when needed. A completely offline installer would require bundling the WebView2 offline installer and would significantly increase package size.
+- Windows release executables are currently unsigned. SmartScreen may report an unknown publisher. SHA-256 checksums help detect file corruption or mismatch, but they are not a digital signature and do not prove publisher identity. Download only from the official GitHub Releases page and compare the downloaded file against `SHA256SUMS.txt`.
 
 ## Threat model and limitations
 
