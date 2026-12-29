@@ -32,7 +32,7 @@ const sealed = await crypto.subtle.encrypt(
     index: "04",
     label: "RELEASE ENGINEERING",
     title: "A workflow file is not a shipped product.",
-    body: "A release claim is earned only after the same source passes its checks, builds the target package, and publishes verifiable artifacts. This repository keeps the Windows installer status separate from its configured build pipeline.",
+    body: "A release claim is earned only after the exact source passes its checks, builds the target package, and publishes verifiable artifacts. The v1.0.0 Windows release is published; changes merged after its tag need their own successful Windows build before they are installable.",
     code: `npm run security:scan
 npm run typecheck
 npm run lint

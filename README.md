@@ -12,7 +12,7 @@
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green" /></a>
   </p>
   <p>
-    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/release-windows.yml"><strong>Inspect Windows build pipeline →</strong></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><strong>Download JIJI for Windows →</strong></a>
     &nbsp; · &nbsp;
     <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Live web demo</a>
     &nbsp; · &nbsp;
@@ -20,7 +20,7 @@
   </p>
 </div>
 
-> **Release state:** the static web experience is deployed to GitHub Pages. The Windows release workflow is configured, but no installer is considered published until a successful tagged Windows build creates a GitHub Release. Download links will appear here only after those artifacts exist.
+> **Distribution state:** the web experience is live, and the official Releases page contains a Windows x64 MSI, NSIS setup executable, portable executable, and SHA-256 checksum file for v1.0.0. The current source is prepared as v1.0.1; the earlier v1.0.0 binaries do not include changes merged after their tag. Publish v1.0.1 only after the updated source passes CI and its matching Windows release workflow succeeds.
 
 ## Why this repository is different
 
@@ -111,7 +111,11 @@ The endpoint is public configuration, not a secret. Never place a provider secre
 
 To unlock a dossier, select **Unlock encrypted dossier**, load the encrypted `.json` file, and enter the passphrase. Decryption occurs locally.
 
-### Run the Windows desktop app
+## Install the Windows desktop app
+
+See [INSTALL-WINDOWS.md](./INSTALL-WINDOWS.md) for the official download, recommended installer, checksum verification, WebView2 requirements, and Windows security notice. This app is a desktop edition of the portfolio, not a code editor or general-purpose IDE.
+
+### Run the desktop app from source
 
 ```powershell
 npm install
@@ -150,21 +154,27 @@ Tauri emits an MSI package and an NSIS `-setup.exe` under `src-tauri/target/rele
 └── README.md
 ```
 
-## Release process
+## Publish the next Windows release
 
-The official release workflow runs on a version tag or manual dispatch from `main`. It verifies TypeScript, lint, encryption tests, and the Next.js build before packaging Windows x64 installers. It then attaches the `.msi`, NSIS setup `.exe`, standalone portable `.exe`, and `SHA256SUMS.txt` to a GitHub Release.
+The current source version is `1.0.1` in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. The already-published v1.0.0 binaries are valid artifacts, but they predate the latest source changes. To build an installer from this updated source:
 
-After the project is merged to `main` and the CI workflow is green, publish the first release. The release workflow also runs `npm run security:scan` before packaging:
+1. Merge the prepared changes into `main` only after CI and both CodeQL languages pass.
+2. Open **Actions → Windows Desktop Release → Run workflow**.
+3. Select branch `main` and enter `v1.0.1` in the `release_tag` field.
+4. Run the workflow. It performs dependency and security audits, the Three.js source audit, strict TypeScript, ESLint, cryptography tests, a production build, and Windows packaging.
+5. Announce v1.0.1 only after the run succeeds and the release page contains the MSI, NSIS setup executable, portable executable, and `SHA256SUMS.txt`.
+
+Alternatively, from an up-to-date local `main` checkout, push the matching version tag:
 
 ```bash
-git add .
-git commit -m "feat: release v1.0.0 cinematic portfolio & windows installer"
-git tag v1.0.0
-git push origin main --tags
+git switch main
+git pull --ff-only origin main
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-The tag triggers `.github/workflows/release-windows.yml`. The release is only complete when the workflow succeeds and the assets are visible on the Releases page. Verify the checksum before installing a downloaded binary. Unsigned Windows installers may show SmartScreen warnings; code signing is a separate release-hardening step and is not claimed here.
-
+Verify the downloaded executable against the checksum from the same official release. The Windows binaries are currently unsigned, so SmartScreen may show an unknown-publisher warning. A checksum detects file mismatch; it is not a publisher signature.
+ 
 ## Roadmap
 
 ### v1.0 — current build
@@ -179,7 +189,8 @@ The tag triggers `.github/workflows/release-windows.yml`. The release is only co
 - [x] CI and Windows release workflow definitions
 - [x] First successful CI run on the public repository
 - [x] First successful GitHub Pages deployment
-- [ ] First verified Windows release and published install artifacts
+- [x] First verified Windows release and published install artifacts (v1.0.0)
+- [ ] Publish the refreshed v1.0.1 desktop package from the current source
 - [ ] Real résumé, education and project details supplied by the owner
 - [ ] Measured WebGL frame-time and accessibility audit reports
 

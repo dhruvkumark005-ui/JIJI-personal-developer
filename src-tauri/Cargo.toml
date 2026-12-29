@@ -1,6 +1,6 @@
 [package]
 name = "jiji-personal-developer"
-version = "1.0.0"
+version = "1.0.1"
 description = "Privacy-first personal developer portfolio"
 authors = ["JIJI Personal Developer"]
 edition = "2021"
