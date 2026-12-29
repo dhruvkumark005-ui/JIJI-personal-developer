@@ -14,13 +14,13 @@
   <p>
     <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/release-windows.yml"><strong>Inspect Windows build pipeline →</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Web demo (Pages activation required)</a>
+    <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Live web demo</a>
     &nbsp; · &nbsp;
     <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer">Source code</a>
   </p>
 </div>
 
-> **Release state:** the Windows release workflow is configured, but no installer is considered published until a successful tagged workflow creates a GitHub Release. The installer download links will be published here only after that build passes. The live web demo link becomes active after GitHub Pages is enabled in repository settings and a deployment succeeds.
+> **Release state:** the static web experience is deployed to GitHub Pages. The Windows release workflow is configured, but no installer is considered published until a successful tagged Windows build creates a GitHub Release. Download links will appear here only after those artifacts exist.
 
 ## Why this repository is different
 
@@ -174,7 +174,8 @@ The tag triggers `.github/workflows/release-windows.yml`. The release is only co
 - [x] Validated, configurable HTTPS contact form
 - [x] Tauri v2 Windows MSI / NSIS setup / standalone portable executable pipeline configuration
 - [x] CI and Windows release workflow definitions
-- [ ] First successful CI run on the public repository
+- [x] First successful CI run on the public repository
+- [x] First successful GitHub Pages deployment
 - [ ] First verified Windows release and published install artifacts
 - [ ] Real résumé, education and project details supplied by the owner
 - [ ] Measured WebGL frame-time and accessibility audit reports
