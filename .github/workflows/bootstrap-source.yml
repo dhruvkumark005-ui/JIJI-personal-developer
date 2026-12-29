@@ -1,0 +1,61 @@
+name: One-time source bootstrap
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".bootstrap/source.zip.b64"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: source-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  expand-source:
+    if: ${{ !contains(github.event.head_commit.message, '[skip source bootstrap]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate and expand source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s .bootstrap/source.zip.b64
+          mkdir -p "$RUNNER_TEMP/jiji-source"
+          base64 --decode .bootstrap/source.zip.b64 > "$RUNNER_TEMP/jiji-source.zip"
+          unzip -q "$RUNNER_TEMP/jiji-source.zip" -d "$RUNNER_TEMP/jiji-source"
+          test -f "$RUNNER_TEMP/jiji-source/jiji-personal-developer/package.json"
+          test -f "$RUNNER_TEMP/jiji-source/jiji-personal-developer/src/app/layout.tsx"
+          test -f "$RUNNER_TEMP/jiji-source/jiji-personal-developer/SECURITY.md"
+          cp -a "$RUNNER_TEMP/jiji-source/jiji-personal-developer/." .
+          rm -f .bootstrap/source.zip.b64 .github/workflows/bootstrap-source.yml
+          rmdir .bootstrap 2>/dev/null || true
+
+      - name: Commit the complete source tree
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes detected."
+            exit 0
+          fi
+          git commit -m "chore: publish complete JIJI Personal Developer source [skip source bootstrap]"
+          git push origin HEAD:main
+          gh workflow run ci.yml --ref main
+          gh workflow run deploy-pages.yml --ref main
