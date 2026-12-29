@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out latest main
         uses: actions/checkout@v7
@@ -28,17 +28,20 @@ jobs:
         with:
           node-version: 22
 
-      - name: Upgrade to patched dependency releases
+      - name: Set patched dependency versions
         run: |
-          npm install --save-exact zod@4.6.7 --no-audit --no-fund
-          npm install --save-dev --save-exact vitest@4.1.12 --no-audit --no-fund
+          npm pkg set dependencies.zod=4.6.7
+          npm pkg set devDependencies.vitest=4.1.12
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install the locked dependency graph
+        run: npm ci
 
       - name: Audit the complete dependency tree
         run: npm audit --audit-level=high
 
       - name: Verify the updated dependency graph
         run: |
-          npm ci
           npm run security:scan
           npm run typecheck
           npm run lint
