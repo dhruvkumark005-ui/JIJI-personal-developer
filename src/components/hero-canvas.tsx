@@ -1,8 +1,7 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Suspense, useEffect } from "react";
-import { useThree } from "@react-three/fiber";
 import { HeroScene } from "@/components/hero-scene";
 
 function PauseWhenOffscreen() {
