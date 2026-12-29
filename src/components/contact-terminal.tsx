@@ -61,7 +61,7 @@ export function ContactTerminal() {
   return (
     <section className="section contact-section" id="contact" aria-labelledby="contact-title">
       <div className="section-heading">
-        <div><p className="eyebrow">Start a conversation / 06</p><h2 id="contact-title">Good work starts<br /><em>with a clear signal.</em></h2></div>
+        <div><p className="eyebrow">Start a conversation / 08</p><h2 id="contact-title">Good work starts<br /><em>with a clear signal.</em></h2></div>
         <p className="section-intro">For engineering conversations, collaboration, or feedback, send a concise note. The form activates when a secure HTTPS provider endpoint is configured.</p>
       </div>
       <div className="contact-grid">
