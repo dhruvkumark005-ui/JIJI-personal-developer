@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(430 190 -180 408 880 280)" gradientUnits="userSpaceOnUse"><stop stop-color="#267d78" stop-opacity=".56"/><stop offset="1" stop-color="#0a1113" stop-opacity="0"/></radialGradient>
+    <linearGradient id="line" x1="760" x2="1120" y1="120" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#a0e5dc" stop-opacity=".72"/><stop offset="1" stop-color="#3d8e87" stop-opacity=".09"/></linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0v48" stroke="#79d6ca" stroke-opacity=".12"/></pattern>
+  </defs>
+  <path fill="#090d0f" d="M0 0h1200v630H0z"/><path fill="url(#glow)" d="M0 0h1200v630H0z"/><path fill="url(#grid)" d="M0 0h1200v630H0z" opacity=".75"/>
+  <path d="M700 310c0-122 103-220 230-220s230 98 230 220-103 220-230 220-230-98-230-220Z" stroke="url(#line)"/><path d="M740 310c0-100 85-180 190-180s190 80 190 180-85 180-190 180-190-80-190-180Z" stroke="#79d6ca" stroke-opacity=".36" transform="rotate(-25 930 310)"/><path d="M790 310c0-73 63-132 140-132s140 59 140 132-63 132-140 132-140-59-140-132Z" fill="#102326" stroke="#79d6ca" stroke-opacity=".55"/>
+  <text x="110" y="174" fill="#79d6ca" font-family="monospace" font-size="14" letter-spacing="4">PERSONAL ENGINEERING PLATFORM / 01</text>
+  <text x="105" y="300" fill="#e9f0ed" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="500" letter-spacing="-4">JIJI</text>
+  <text x="105" y="380" fill="#e9f0ed" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="500" letter-spacing="-4">PERSONAL DEVELOPER</text>
+  <text x="109" y="445" fill="#9aa9a6" font-family="Arial, Helvetica, sans-serif" font-size="22">Build with intent. Engineer with evidence.</text>
+  <text x="110" y="560" fill="#657572" font-family="monospace" font-size="11" letter-spacing="2">WEBGL / LOCAL CRYPTOGRAPHY / WINDOWS DESKTOP</text>
+</svg>

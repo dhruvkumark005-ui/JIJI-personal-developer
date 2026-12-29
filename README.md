@@ -1,3 +1,198 @@
-# JIJI Personal Developer
+<div align="center">
+  <img src="./public/preview.svg" alt="JIJI Personal Developer — cinematic portfolio cover" width="100%" />
+  <h1>JIJI Personal Developer</h1>
+  <p><strong>A cinematic developer portfolio and local-first privacy workspace — shipped as a static web experience and a native Windows desktop app.</strong></p>
+  <p>
+    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/dhruvkumark005-ui/jiji-personal-developer?display_name=tag&label=latest%20release" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/actions/workflows/ci.yml"><img alt="CI build status" src="https://img.shields.io/github/actions/workflow/status/dhruvkumark005-ui/jiji-personal-developer/ci.yml?branch=main&label=CI" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><img alt="Windows 10 and 11 release" src="https://img.shields.io/badge/Windows%2010%2F11-MSI%20%2B%20Setup%20EXE-137c73" /></a>
+    <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6" />
+    <img alt="Three.js" src="https://img.shields.io/badge/3D-Three.js-black" />
+    <img alt="AES 256 GCM" src="https://img.shields.io/badge/Crypto-AES--256--GCM-168b80" />
+    <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green" /></a>
+  </p>
+  <p>
+    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><strong>Download for Windows →</strong></a>
+    &nbsp; · &nbsp;
+    <a href="https://dhruvkumark005-ui.github.io/jiji-personal-developer/">Live web demo</a>
+    &nbsp; · &nbsp;
+    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer">Source code</a>
+  </p>
+</div>
 
-Cinematic engineering portfolio. Initial source publication.
+> **Release state:** the Windows release workflow is configured, but no installer is considered published until a successful tagged workflow creates a GitHub Release. The release link above becomes the download location after that build passes.
+
+## Why this repository is different
+
+This is an engineering portfolio, not a static résumé template. It makes the implementation inspectable and keeps claims tied to evidence.
+
+- **Cinematic WebGL hero:** a procedural GLSL sculpture rendered through Three.js and React Three Fiber, with bounded device pixel ratio, cursor parallax, Lenis scroll-velocity response, ambient/microphone-reactive lighting, and a non-WebGL fallback.
+- **Evidence-led skills matrix:** filters by applied versus exploring work, engineering domain, and business outcome. It deliberately avoids unverified “expert” ratings.
+- **Interactive project case study:** architecture notes, technology choices, release state, and measured-outcome policy. Metrics are not invented.
+- **Local encrypted workspace:** Web Crypto API AES-256-GCM with PBKDF2-SHA-256, unique random salt and IV, authenticated decryption, and tests for wrong passwords and tampering.
+- **Native Windows distribution:** Tauri v2 builds an MSI, an NSIS setup installer, and a standalone portable executable on a Windows GitHub Actions runner.
+- **Release discipline:** strict TypeScript, ESLint, crypto unit tests, static production build, security headers on supported hosts, and documented limitations.
+
+## System architecture
+
+```mermaid
+flowchart TD
+  A[Next.js App Router / TypeScript] --> B[Accessible React UI]
+  B --> C[Three.js / React Three Fiber]
+  B --> D[Skills, project and timeline data]
+  B --> E[Web Crypto API]
+  E --> F[PBKDF2-SHA-256 key derivation]
+  F --> G[AES-256-GCM encryption / authentication]
+  G --> H[Encrypted JSON envelope]
+  H --> I[Local file download / local file decryption]
+  A --> J[Static export: out/]
+  J --> K[Vercel / GitHub Pages]
+  J --> L[Tauri v2 WebView]
+  L --> M[Windows MSI + NSIS Setup.exe + portable EXE]
+  N[GitHub Actions] --> O[Typecheck / lint / crypto tests / build]
+  O --> P[Windows release pipeline]
+```
+
+### Deployment and security boundaries
+
+- The app is exported as static files. It does **not** run a portfolio-owned server or database.
+- GitHub Pages can host the static export, but it does not provide configurable response headers. Vercel uses `vercel.json`; Cloudflare Pages can use `public/_headers`. Do not assume a static host enforces the same headers everywhere.
+- The contact form is intentionally inactive until `NEXT_PUBLIC_CONTACT_ENDPOINT` is configured with an HTTPS form provider. A client-side honeypot is only a minor anti-spam layer; the provider must enforce server-side abuse controls.
+- The encrypted dossier is not bundled. The owner must create and distribute an encrypted JSON file separately. No private phone number, email, résumé, passphrase, or personal reference is committed to this public repository.
+- “Local-only” means the encryption and decryption operations run in the current browser or desktop WebView. It does not protect data from a compromised device, malicious browser extensions, or altered client code.
+
+## Quick start
+
+### Requirements
+
+- Node.js 22 or newer.
+- npm.
+- For Windows desktop development: Rust stable, Microsoft C++ Build Tools with **Desktop development with C++**, and the WebView2 runtime. Windows 10 version 1803 and later / Windows 11 generally include WebView2; see the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```bash
+git clone https://github.com/dhruvkumark005-ui/jiji-personal-developer.git
+cd jiji-personal-developer
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### Verify before shipping
+
+```bash
+npm run verify
+```
+
+`npm run verify` runs the security preflight, strict TypeScript check, ESLint, crypto unit tests, and production build. `npm run build` produces the static site in `out/`. The same output is consumed by Tauri.
+
+### Configure the contact form
+
+Create a form with a provider that supports HTTPS submissions and server-side spam controls. Copy `.env.example` to `.env.local`, then set its public form endpoint:
+
+```dotenv
+NEXT_PUBLIC_CONTACT_ENDPOINT=https://formspree.io/f/your-form-id
+NEXT_PUBLIC_CONTACT_EMAIL=
+NEXT_PUBLIC_SITE_URL=https://your-domain.example
+```
+
+The endpoint is public configuration, not a secret. Never place a provider secret, access token, or private API key in a `NEXT_PUBLIC_*` variable. Restart the development server after changing environment variables. For GitHub Pages, enable **Settings → Pages → Build and deployment → GitHub Actions** after the workflow is on `main`.
+
+### Create an encrypted recruiter dossier
+
+1. Open **Privacy → Encryption Studio**.
+2. Paste the résumé/contact data you intentionally want to share.
+3. Use a unique passphrase of at least 12 characters (a longer random passphrase is preferable).
+4. Select **Encrypt & download**. The JSON envelope is downloaded; the passphrase is not stored.
+5. Send the encrypted file and passphrase through separate channels. Do not commit either the plaintext or the passphrase to this repository.
+
+To unlock a dossier, select **Unlock encrypted dossier**, load the encrypted `.json` file, and enter the passphrase. Decryption occurs locally.
+
+### Run the Windows desktop app
+
+```powershell
+npm install
+npm run desktop:dev
+```
+
+Build local Windows installers:
+
+```powershell
+npm run desktop:build
+```
+
+Tauri emits an MSI package and an NSIS `-setup.exe` under `src-tauri/target/release/bundle/`. The release workflow also builds and publishes the standalone `jiji-personal-developer.exe` as a portable executable. The portable executable still relies on the machine's WebView2 runtime; use the MSI or NSIS installer when you want the bundled bootstrapper check. The WebView2 `embedBootstrapper` option embeds the small bootstrapper in the installer. Windows 10 version 1803 and later and Windows 11 normally include the WebView2 runtime; if the runtime is absent, the bootstrapper may need an internet connection to install it. The installer does not require Node.js or Python.
+
+## Repository layout
+
+```text
+.
+├── .github/
+│   ├── ISSUE_TEMPLATE/       # Bug and feature request forms
+│   └── workflows/            # CI, GitHub Pages, Windows release
+├── public/                   # Static assets and host-level headers
+├── src/
+│   ├── app/                  # Next.js App Router, metadata and styles
+│   ├── components/           # Portfolio UI, WebGL, vault and contact UI
+│   └── lib/
+│       ├── crypto/            # AES-GCM envelope and key derivation
+│       └── validation/        # Zod contact contract
+├── src-tauri/
+│   ├── capabilities/         # Minimal desktop permissions
+│   └── src/                  # Rust Tauri entry point
+├── tests/                    # Cryptography unit tests
+├── .env.example
+├── next.config.ts
+├── vercel.json
+└── README.md
+```
+
+## Release process
+
+The official release workflow runs on a version tag or manual dispatch from `main`. It verifies TypeScript, lint, encryption tests, and the Next.js build before packaging Windows x64 installers. It then attaches the `.msi`, NSIS setup `.exe`, standalone portable `.exe`, and `SHA256SUMS.txt` to a GitHub Release.
+
+After the project is merged to `main` and the CI workflow is green, publish the first release. The release workflow also runs `npm run security:scan` before packaging:
+
+```bash
+git add .
+git commit -m "feat: release v1.0.0 cinematic portfolio & windows installer"
+git tag v1.0.0
+git push origin main --tags
+```
+
+The tag triggers `.github/workflows/release-windows.yml`. The release is only complete when the workflow succeeds and the assets are visible on the Releases page. Verify the checksum before installing a downloaded binary. Unsigned Windows installers may show SmartScreen warnings; code signing is a separate release-hardening step and is not claimed here.
+
+## Roadmap
+
+### v1.0 — current build
+
+- [x] Responsive portfolio shell and reduced-motion mode
+- [x] Procedural Three.js shader hero with fallback
+- [x] Skills matrix with evidence and outcome filters
+- [x] Project architecture drawer and honest metric policy
+- [x] Local AES-256-GCM encryption studio and encrypted dossier loader
+- [x] Validated, configurable HTTPS contact form
+- [x] Tauri v2 Windows MSI / NSIS setup / standalone portable executable pipeline configuration
+- [x] CI and Windows release workflow definitions
+- [ ] First successful CI run on the public repository
+- [ ] First verified Windows release and published install artifacts
+- [ ] Real résumé, education and project details supplied by the owner
+- [ ] Measured WebGL frame-time and accessibility audit reports
+
+### v2 — planned, not implemented
+
+- [ ] WebGL performance telemetry and a reproducible benchmark page
+- [ ] Public project import with GitHub API caching and graceful rate-limit handling
+- [ ] Optional passkey-based dossier access after a separate security review
+- [ ] Signed Windows installers and verified publisher identity
+- [ ] Independent accessibility and application-security review
+
+## Governance
+
+- [Security policy](./SECURITY.md)
+- [Contributing guide](./CONTRIBUTING.md)
+- [MIT License](./LICENSE)
+- [Changelog](./CHANGELOG.md)
+- [Release launch metadata and GitHub topics](./docs/RELEASE-LAUNCH.md)
+
+This repository is a public engineering demonstration. Security-sensitive deployments should receive independent code and threat-model review before being used for confidential business data.

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimal main-window permissions for the JIJI portfolio.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
