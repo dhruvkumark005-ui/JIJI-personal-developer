@@ -1,1 +1,1 @@
-Retry safe Zod and Vitest security dependency refresh.
+Retry patched Zod and Vitest update with npm 11.
