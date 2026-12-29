@@ -93,7 +93,7 @@ export function EncryptionStudio() {
     <section className="section encryption-section" id="encryption" aria-labelledby="encryption-title">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Privacy by architecture / 04</p>
+          <p className="eyebrow">Privacy by architecture / 06</p>
           <h2 id="encryption-title">A private workspace.<br /><em>Not a private server.</em></h2>
         </div>
         <p className="section-intro">Encrypt and decrypt confidential text in this browser. The passphrase, plaintext, salt, and ciphertext remain in the current device session.</p>
