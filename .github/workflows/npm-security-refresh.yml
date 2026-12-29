@@ -1,0 +1,62 @@
+name: Refresh patched npm security dependencies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".bootstrap/npm-security-refresh"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: npm-security-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Upgrade to patched dependency releases
+        run: |
+          npm install --save-exact zod@4.6.7 --no-audit --no-fund
+          npm install --save-dev --save-exact vitest@4.1.12 --no-audit --no-fund
+
+      - name: Audit the complete dependency tree
+        run: npm audit --audit-level=high
+
+      - name: Verify the updated dependency graph
+        run: |
+          npm ci
+          npm run security:scan
+          npm run typecheck
+          npm run lint
+          npm run test:run
+          npm run build
+
+      - name: Commit manifests and lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency manifests are already current."
+            exit 0
+          fi
+          git commit -m "fix: upgrade Zod and Vitest to patched security releases"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
