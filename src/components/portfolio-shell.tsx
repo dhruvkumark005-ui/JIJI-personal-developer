@@ -9,6 +9,7 @@ import { ContactTerminal } from "@/components/contact-terminal";
 import { DossierVault } from "@/components/dossier-vault";
 import { EncryptionStudio } from "@/components/encryption-studio";
 import { SkillsMatrix } from "@/components/skills-matrix";
+import { EngineeringNotes } from "@/components/engineering-notes";
 import { profile, project, repoQualityKit, roles, timeline } from "@/lib/portfolio-data";
 
 const HeroCanvas = dynamic(() => import("@/components/hero-canvas"), {
@@ -191,7 +192,7 @@ export function PortfolioShell() {
       <header className="site-header">
         <a className="brand-lockup" href="#top" aria-label="JIJI Personal Developer home"><span className="brand-mark">J.</span><span>JIJI <small>PERSONAL DEVELOPER</small></span></a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="#work">Work</a><a href="#skills">Capabilities</a><a href="#encryption">Privacy</a><a href="#contact">Contact</a>
+          <a href="#work">Work</a><a href="#skills">Capabilities</a><a href="#notes">Field notes</a><a href="#encryption">Privacy</a><a href="#contact">Contact</a>
         </nav>
         <div className="header-actions">
           <button className="utility-toggle" type="button" onClick={toggleMotion} aria-label={`Motion preference: ${motionMode}`} title={`Motion preference: ${motionMode}`}>{reducedMotion ? "Motion off" : "Motion on"}</button>
@@ -249,9 +250,11 @@ export function PortfolioShell() {
 
         <SkillsMatrix />
 
+        <EngineeringNotes />
+
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-reveal>
-            <div><p className="eyebrow">Selected work / 03</p><h2 id="work-title">One build at a time.<br /><em>Nothing inflated.</em></h2></div>
+            <div><p className="eyebrow">Selected work / 04</p><h2 id="work-title">One build at a time.<br /><em>Nothing inflated.</em></h2></div>
             <p className="section-intro">Projects are presented with their actual status and evidence. Performance numbers are intentionally omitted until they can be reproduced and measured.</p>
           </div>
           <article className="project-feature" data-reveal>
@@ -308,7 +311,7 @@ export function PortfolioShell() {
 
         <section className="section timeline-section" aria-labelledby="timeline-title">
           <div className="section-heading" data-reveal>
-            <div><p className="eyebrow">Progression / 05</p><h2 id="timeline-title">A record of the work.<br /><em>Not a title ladder.</em></h2></div>
+            <div><p className="eyebrow">Progression / 07</p><h2 id="timeline-title">A record of the work.<br /><em>Not a title ladder.</em></h2></div>
             <p className="section-intro">The timeline focuses on current engineering work. Education dates, employment history, and credentials will be added only when confirmed and intended for public display.</p>
           </div>
           <div className="timeline-list">{timeline.map((item, index) => <article className="timeline-item" key={item.title} data-reveal><span className="timeline-index">0{index + 1}</span><span className="timeline-phase">{item.phase}</span><div><h3>{item.title}</h3><p>{item.description}</p></div><span className="timeline-line" aria-hidden="true" /></article>)}</div>
