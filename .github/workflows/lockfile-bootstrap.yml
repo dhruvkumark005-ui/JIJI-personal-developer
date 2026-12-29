@@ -44,4 +44,6 @@ jobs:
             exit 0
           fi
           git commit -m "build: lock exact npm dependency graph"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
