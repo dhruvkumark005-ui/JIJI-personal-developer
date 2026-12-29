@@ -51,7 +51,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function HeroScene({ ambient, audioLevel, scrollVelocityRef }: { ambient: boolean; audioLevel: number; scrollVelocityRef: { current: number } }) {
+export function HeroScene({ ambient, audioLevelRef, scrollVelocityRef }: { ambient: boolean; audioLevelRef: { current: number }; scrollVelocityRef: { current: number } }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const groupRef = useRef<THREE.Group>(null);
 
@@ -60,7 +60,7 @@ export function HeroScene({ ambient, audioLevel, scrollVelocityRef }: { ambient:
     if (material) {
       material.uniforms.uTime.value += Math.min(delta, 0.05);
       material.uniforms.uPointer.value.set(state.pointer.x, state.pointer.y);
-      material.uniforms.uAudio.value = audioLevel;
+      material.uniforms.uAudio.value = audioLevelRef.current;
       material.uniforms.uScrollVelocity.value = THREE.MathUtils.damp(
         material.uniforms.uScrollVelocity.value,
         scrollVelocityRef.current,
