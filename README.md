@@ -156,7 +156,7 @@ Tauri emits an MSI package and an NSIS `-setup.exe` under `src-tauri/target/rele
 
 ## Publish the next Windows release
 
-The current source version is `1.0.1` in `package.json`, `package-lock.json`, and `src-tauri/tauri.conf.json`. The already-published v1.0.0 binaries are valid artifacts, but they predate the latest source changes. To build an installer from this updated source:
+The current source version is `1.0.1` in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json`. The already-published v1.0.0 binaries are valid artifacts, but they predate the latest source changes. To build an installer from this updated source:
 
 1. Merge the prepared changes into `main` only after CI and both CodeQL languages pass.
 2. Open **Actions → Windows Desktop Release → Run workflow**.
