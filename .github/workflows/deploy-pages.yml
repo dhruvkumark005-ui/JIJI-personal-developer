@@ -65,6 +65,8 @@ jobs:
     steps:
       - name: Configure GitHub Pages metadata
         uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       - name: Deploy static website
         id: deployment
