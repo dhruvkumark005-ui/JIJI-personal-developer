@@ -1,26 +1,26 @@
 <div align="center">
   <img src="./public/preview.svg" alt="JIJI Personal Developer — cinematic portfolio cover" width="100%" />
   <h1>JIJI Personal Developer</h1>
-  <p><strong>A cinematic developer portfolio and local-first privacy workspace — shipped as a static web experience and a native Windows desktop app.</strong></p>
+  <p><strong>A cinematic developer portfolio and local-first privacy workspace — designed for static web deployment and native Windows desktop packaging.</strong></p>
   <p>
-    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/dhruvkumark005-ui/jiji-personal-developer?display_name=tag&label=latest%20release" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/dhruvkumark005-ui/jiji-personal-developer?display_name=tag&label=latest%20release" /></a>
     <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/ci.yml"><img alt="CI build status" src="https://img.shields.io/github/actions/workflow/status/dhruvkumark005-ui/jiji-personal-developer/ci.yml?branch=main&label=CI" /></a>
-    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><img alt="Windows 10 and 11 release" src="https://img.shields.io/badge/Windows%2010%2F11-MSI%20%2B%20Setup%20EXE-137c73" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/release-windows.yml"><img alt="Windows installer workflow" src="https://img.shields.io/badge/Windows%2010%2F11-build%20pipeline-137c73" /></a>
     <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6" />
     <img alt="Three.js" src="https://img.shields.io/badge/3D-Three.js-black" />
     <img alt="AES 256 GCM" src="https://img.shields.io/badge/Crypto-AES--256--GCM-168b80" />
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green" /></a>
   </p>
   <p>
-    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><strong>Download for Windows →</strong></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/release-windows.yml"><strong>Inspect Windows build pipeline →</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Live web demo</a>
+    <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Web demo (Pages activation required)</a>
     &nbsp; · &nbsp;
     <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer">Source code</a>
   </p>
 </div>
 
-> **Release state:** the Windows release workflow is configured, but no installer is considered published until a successful tagged workflow creates a GitHub Release. The release link above becomes the download location after that build passes.
+> **Release state:** the Windows release workflow is configured, but no installer is considered published until a successful tagged workflow creates a GitHub Release. The installer download links will be published here only after that build passes. The live web demo link becomes active after GitHub Pages is enabled in repository settings and a deployment succeeds.
 
 ## Why this repository is different
 
