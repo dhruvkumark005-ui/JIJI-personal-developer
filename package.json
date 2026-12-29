@@ -13,9 +13,10 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "verify": "npm run security:scan && npm run lint && npm run typecheck && npm run test:run && npm run build",
+    "verify": "npm run security:scan && npm run check:three-clock && npm run lint && npm run typecheck && npm run test:run && npm run build",
     "desktop:portable": "tauri build --no-bundle",
-    "security:scan": "node scripts/security-audit.mjs"
+    "security:scan": "node scripts/security-audit.mjs",
+    "check:three-clock": "node scripts/check-three-clock.mjs"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
