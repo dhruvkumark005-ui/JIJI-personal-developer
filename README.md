@@ -3,20 +3,20 @@
   <h1>JIJI Personal Developer</h1>
   <p><strong>A cinematic developer portfolio and local-first privacy workspace — shipped as a static web experience and a native Windows desktop app.</strong></p>
   <p>
-    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/dhruvkumark005-ui/jiji-personal-developer?display_name=tag&label=latest%20release" /></a>
-    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/actions/workflows/ci.yml"><img alt="CI build status" src="https://img.shields.io/github/actions/workflow/status/dhruvkumark005-ui/jiji-personal-developer/ci.yml?branch=main&label=CI" /></a>
-    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><img alt="Windows 10 and 11 release" src="https://img.shields.io/badge/Windows%2010%2F11-MSI%20%2B%20Setup%20EXE-137c73" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><img alt="Latest GitHub release" src="https://img.shields.io/github/v/release/dhruvkumark005-ui/jiji-personal-developer?display_name=tag&label=latest%20release" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/actions/workflows/ci.yml"><img alt="CI build status" src="https://img.shields.io/github/actions/workflow/status/dhruvkumark005-ui/jiji-personal-developer/ci.yml?branch=main&label=CI" /></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><img alt="Windows 10 and 11 release" src="https://img.shields.io/badge/Windows%2010%2F11-MSI%20%2B%20Setup%20EXE-137c73" /></a>
     <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-3178c6" />
     <img alt="Three.js" src="https://img.shields.io/badge/3D-Three.js-black" />
     <img alt="AES 256 GCM" src="https://img.shields.io/badge/Crypto-AES--256--GCM-168b80" />
     <a href="./LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green" /></a>
   </p>
   <p>
-    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer/releases/latest"><strong>Download for Windows →</strong></a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer/releases/latest"><strong>Download for Windows →</strong></a>
     &nbsp; · &nbsp;
-    <a href="https://dhruvkumark005-ui.github.io/jiji-personal-developer/">Live web demo</a>
+    <a href="https://dhruvkumark005-ui.github.io/JIJI-personal-developer/">Live web demo</a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/dhruvkumark005-ui/jiji-personal-developer">Source code</a>
+    <a href="https://github.com/dhruvkumark005-ui/JIJI-personal-developer">Source code</a>
   </p>
 </div>
 
@@ -70,7 +70,7 @@ flowchart TD
 - For Windows desktop development: Rust stable, Microsoft C++ Build Tools with **Desktop development with C++**, and the WebView2 runtime. Windows 10 version 1803 and later / Windows 11 generally include WebView2; see the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/dhruvkumark005-ui/jiji-personal-developer.git
+git clone https://github.com/dhruvkumark005-ui/JIJI-personal-developer.git
 cd jiji-personal-developer
 npm install
 npm run dev
