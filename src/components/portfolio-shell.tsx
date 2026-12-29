@@ -26,7 +26,7 @@ export function PortfolioShell() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [ambient, setAmbient] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(false);
-  const [audioLevel, setAudioLevel] = useState(0);
+  const audioLevelRef = useRef(0);
   const [audioError, setAudioError] = useState("");
   const audioCleanupRef = useRef<(() => void) | null>(null);
   const scrollVelocityRef = useRef(0);
@@ -97,7 +97,7 @@ export function PortfolioShell() {
       audioCleanupRef.current?.();
       audioCleanupRef.current = null;
       setAudioEnabled(false);
-      setAudioLevel(0);
+      audioLevelRef.current = 0;
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -124,7 +124,7 @@ export function PortfolioShell() {
         for (const sample of samples) sum += sample;
         const average = samples.length > 0 ? sum / samples.length / 255 : 0;
         if (time - previousUpdate > 70) {
-          setAudioLevel(Math.min(1, average * 2.5));
+          audioLevelRef.current = Math.min(1, average * 2.5);
           previousUpdate = time;
         }
         animationFrame = window.requestAnimationFrame(sampleAudio);
@@ -134,8 +134,7 @@ export function PortfolioShell() {
         window.cancelAnimationFrame(animationFrame);
         stream?.getTracks().forEach((track) => track.stop());
         if (audioContext && audioContext.state !== "closed") void audioContext.close();
-        setAudioLevel(0);
-        setAudioEnabled(false);
+        audioLevelRef.current = 0;
       };
       setAudioEnabled(true);
     } catch {
@@ -217,7 +216,7 @@ export function PortfolioShell() {
           </div>
           <div className={`hero-visual ${ambient ? "ambient-on" : ""}`}>
             <div className="visual-orbit orbit-one" aria-hidden="true" /><div className="visual-orbit orbit-two" aria-hidden="true" />
-            {hasWebgl && !reducedMotion ? <HeroCanvas ambient={ambient} audioLevel={audioLevel} scrollVelocityRef={scrollVelocityRef} /> : <div className="hero-scene-fallback" aria-hidden="true" />}
+            {hasWebgl && !reducedMotion ? <HeroCanvas ambient={ambient} audioLevelRef={audioLevelRef} scrollVelocityRef={scrollVelocityRef} /> : <div className="hero-scene-fallback" aria-hidden="true" />}
             <div className="visual-coordinate" aria-hidden="true"><span>FIG. 01 / FORM STUDY</span><span>00 : 01 : 26</span></div>
             <div className="visual-controls">
               <button className="ambient-control" type="button" onClick={() => setAmbient((value) => !value)} aria-pressed={ambient}>{ambient ? "Ambient on" : "Ambient off"}</button>
