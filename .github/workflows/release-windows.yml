@@ -49,6 +49,21 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate source version against release tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $expected = $env:RELEASE_TAG.Substring(1)
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          $lock = Get-Content package-lock.json -Raw | ConvertFrom-Json
+          $tauri = Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          foreach ($item in @(@{ Name = "package.json"; Version = $package.version }, @{ Name = "package-lock.json"; Version = $lock.version }, @{ Name = "Tauri config"; Version = $tauri.version })) {
+            if ($item.Version -ne $expected) { throw "$($item.Name) version '$($item.Version)' does not match tag version '$expected'." }
+          }
+          if (-not (Select-String -Path src-tauri/Cargo.toml -Pattern ('^version = "' + [regex]::Escape($expected) + '"$') -Quiet)) { throw "Cargo.toml package version does not match $expected." }
+          $cargoLock = Get-Content src-tauri/Cargo.lock -Raw
+          if ($cargoLock -notmatch ('(?s)\[\[package\]\]\s+name = "jiji-personal-developer"\s+version = "' + [regex]::Escape($expected) + '"')) { throw "Cargo.lock package version does not match $expected." }
+
       - name: Install stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
