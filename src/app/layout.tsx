@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://dhruvkumark005-ui.github.io/jiji-personal-developer";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://dhruvkumark005-ui.github.io/JIJI-personal-developer";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/$/, "") ?? "";
 
 export const metadata: Metadata = {
