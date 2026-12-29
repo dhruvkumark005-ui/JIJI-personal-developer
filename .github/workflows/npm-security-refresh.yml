@@ -69,10 +69,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
+          git add -u
+          git status --short
           if git diff --cached --quiet; then
             echo "Dependency manifests are already current."
             exit 0
           fi
+          git diff --cached --stat
           git commit -m "fix: upgrade Zod and Vitest to patched security releases"
           git fetch origin main
           git rebase origin/main
